@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213b"><title>FlowDav — Rekap Transaksi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#"><span class="brand-mark">FD</span><div>FlowDav<small>Workspace keuangan</small></div></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="nav">
+    <button data-view="overview" class="nav-btn active"><span>◈</span> Overview</button>
+    <button data-view="bank" class="nav-btn"><span>▤</span> Bank / QRIS</button>
+    <button data-view="category" class="nav-btn"><span>▥</span> Kategori</button>
+    <button data-view="transactions" class="nav-btn"><span>☷</span> Detail transaksi</button>
+    <button data-view="adjustments" class="nav-btn"><span>↺</span> Audit adjustment</button>
+  </nav>
+  <div class="sidebar-foot"><div class="privacy"><span class="dot"></span> Data diproses lokal</div><button id="lockBtn" class="nav-btn"><span>♙</span> Kunci workspace</button></div>
+</aside>
+<div class="main">
+  <header class="topbar"><div><button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button><span>Rekap transaksi</span><span class="crumb"> / <span id="crumb">Overview</span></span></div><div class="header-actions"><button id="templateBtn" class="btn secondary">Unduh template</button><button id="exportBtn" class="btn primary">Ekspor <span>⌄</span></button><div class="export-menu" id="exportMenu" hidden><button data-export="csv">CSV (hasil filter)</button><button data-export="xlsx">Excel (hasil filter)</button></div></div></header>
+  <main class="content">
+    <div class="page-heading"><div><h1 id="heading">Overview transaksi</h1><p id="description">Pantau arus dana, rekap bank dan kategori dalam satu dashboard.</p></div><button class="btn ghost" id="demoBtn">Coba data contoh</button></div>
+    <section class="panel import-panel" id="importPanel"><div class="section-heading"><div><h2>Import transaksi</h2><p>Unggah file atau tempelkan data langsung dari Excel.</p></div><span class="tag" id="fileStatus">Belum ada data</span></div>
+    <div class="import-grid">
+      <div><label class="label" for="paste">Tempel data</label><textarea id="paste" placeholder="Date Time     Details     Bank / QRIS     Uang Keluar     Uang Masuk     Category"></textarea></div>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Pilih file transaksi"><span class="upload-icon">⇧</span><strong>Unggah Excel / CSV</strong><p>Tarik file ke sini atau pilih dari perangkat</p><span class="file-types">XLSX · XLS · CSV · TSV · TXT</span><button class="btn secondary" id="fileBtn">Pilih file</button><input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" id="file" hidden></div>
+    </div>
+    <div class="import-footer"><div class="note">Opening Balance diabaikan. Adjustment dicocokkan berdasarkan nominal dan bank/kategori.</div><div class="button-row"><button class="btn ghost" id="clearBtn">Bersihkan</button><button class="btn primary" id="processBtn">Proses rekap</button></div></div>
+    <div id="message" role="status" class="message" hidden></div></section>
+    <section class="kpis" aria-label="Ringkasan">
+      <article class="metric"><div class="metric-label"><span class="metric-icon green">↙</span> Uang masuk</div><strong id="inTotal">Rp 0</strong><small id="inCount">0 transaksi</small></article>
+      <article class="metric"><div class="metric-label"><span class="metric-icon red">↗</span> Uang keluar</div><strong id="outTotal">Rp 0</strong><small id="outCount">0 transaksi</small></article>
+      <article class="metric"><div class="metric-label"><span class="metric-icon blue">≋</span> Selisih bersih</div><strong id="netTotal">Rp 0</strong><small>Masuk dikurangi keluar</small></article>
+      <article class="metric"><div class="metric-label"><span class="metric-icon amber">↺</span> Adjustment</div><strong id="adjTotal">Rp 0</strong><small id="adjCount">0 adjustment</small></article>
+      <article class="metric"><div class="metric-label"><span class="metric-icon purple">☷</span> Transaksi</div><strong id="txTotal">0</strong><small id="bankCount">0 Bank / QRIS</small></article>
+    </section>
+    <div class="warning" id="warning" hidden><span id="warningText"></span><button id="warningBtn" class="btn ghost">Lihat transaksi</button></div>
+    <section class="panel filters"><div class="filter-title"><h2>Filter rekap</h2><span id="filterCount">0 transaksi</span></div><div class="filter-grid"><label>Cari transaksi<input id="search" placeholder="Kategori, detail, bank..."></label><label>Bank / QRIS<select id="bankFilter"><option value="">Semua bank</option></select></label><label>Kategori<select id="categoryFilter"><option value="">Semua kategori</option></select></label><label>Tanggal dari<input type="date" id="dateFrom"></label><label>Sampai<input type="date" id="dateTo"></label><button id="resetFilter" class="btn secondary">Reset</button></div></section>
+    <div id="view-overview" class="view"><div class="grid2"><section class="panel"><div class="section-heading"><h2>Arus dana per Bank / QRIS</h2><span class="legend"><i></i> Masuk <i></i> Keluar</span></div><div id="bankChart" class="chart"></div></section><section class="panel"><div class="section-heading"><h2>Kategori terbesar</h2><span class="muted">Volume bersih disesuaikan</span></div><div id="categoryChart" class="chart"></div></section></div><section class="panel audit-summary"><div class="section-heading"><h2>Audit cepat</h2><button class="text-btn" data-go="adjustments">Lihat audit lengkap</button></div><div id="auditSummary" class="audit-grid"></div></section></div>
+    <section id="view-bank" class="view panel" hidden><div class="section-heading"><h2>Rekap per Bank / QRIS</h2><span class="tag" id="bankRows"></span></div><div id="bankTable" class="table-wrap"></div></section>
+    <section id="view-category" class="view panel" hidden><div class="section-heading"><h2>Rekap per kategori</h2><span class="tag" id="categoryRows"></span></div><div id="categoryTable" class="table-wrap"></div></section>
+    <section id="view-transactions" class="view panel" hidden><div class="section-heading"><h2>Detail transaksi</h2><span class="tag" id="txRows"></span></div><div id="txTable" class="table-wrap"></div><div class="pagination"><button id="prev" class="btn secondary">Sebelumnya</button><span id="pageLabel"></span><button id="next" class="btn secondary">Berikutnya</button></div></section>
+    <section id="view-adjustments" class="view panel" hidden><div class="section-heading"><div><h2>Audit ADJUST KEMBALI</h2><p>Adjustment hanya diterapkan jika tujuan koreksi dapat ditentukan.</p></div><span class="tag" id="auditRows"></span></div><div class="note audit-note">Prioritas: nominal persis, bank sama, kategori di detail. Jika tidak ada kecocokan bank sama, gunakan transaksi bank lain hanya bila kandidat unik. Nominal belum teralokasi tidak mengubah rekap.</div><div id="auditTable" class="table-wrap"></div></section>
+    <footer>FlowDav <span>·</span> Rekap berbasis data yang diimpor</footer>
+  </main>
+</div>
+<dialog id="pinDialog"><form id="pinForm"><div class="brand-mark pin-logo">FD</div><h1 id="pinTitle">Kunci workspace</h1><p id="pinDesc">Masukkan PIN 6 digit untuk mengakses dashboard.</p><label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="••••••"></label><label id="confirmLabel">Konfirmasi PIN<input id="confirmPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="••••••"></label><p id="pinError" class="pin-error"></p><button class="btn primary" type="submit" id="pinSubmit">Buka workspace</button><small>PIN adalah pengunci tampilan pada perangkat ini, bukan autentikasi server. Halaman GitHub Pages dapat diakses publik. Jangan masukkan data sensitif pada perangkat bersama.</small></form></dialog>
+<dialog id="detailDialog"><div class="section-heading"><h2>Detail transaksi</h2><button class="btn ghost" id="closeDetail">Tutup</button></div><div id="detailBody"></div></dialog>
+<script src="xlsx.full.min.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
